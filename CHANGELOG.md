@@ -2,6 +2,11 @@
 
 All notable changes to this project. The project has no version numbers, entries are grouped by release date.
 
+## 2026-12-15
+
+### Security
+- Django 5.2.18 → 5.2.20 (security releases, fixes Dependabot alerts).
+
 ## 2026-11-10
 
 ### Added

@@ -1,4 +1,4 @@
-Django==5.2.18
+Django==5.2.20
 django-bootstrap4==25.3
 Pillow==13.0.0
 
