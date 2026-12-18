@@ -7,6 +7,7 @@ All notable changes to this project. The project has no version numbers, entries
 ### Added
 - `robots.txt` (static file, served by nginx after `collectstatic`) and `sitemap.xml` with the two public pages. Wishlists are never listed.
 - Wishlist pages send `X-Robots-Tag: noindex`, so a publicly posted link doesn't get a wishlist into search engines.
+- Link previews (Open Graph tags and a shared image) for Facebook and chat apps. A wishlist preview shows only its name, never the wishes.
 
 ## 2026-12-15
 

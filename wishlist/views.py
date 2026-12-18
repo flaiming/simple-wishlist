@@ -9,6 +9,7 @@ from django.forms import inlineformset_factory
 from django.forms.formsets import DELETION_FIELD_NAME
 from django.forms.models import BaseInlineFormSet
 from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views.generic import TemplateView
 
@@ -34,6 +35,9 @@ class CustomInlineFormSet(BaseInlineFormSet):
                 form.cleaned_data[DELETION_FIELD_NAME] = True
 
 
+SOCIAL_DESCRIPTION = "Sepište si seznam přání a pošlete odkaz rodině a přátelům. Dárky si rezervují, takže nic nedostanete dvakrát. Bez registrace."
+
+
 WishFormSet = inlineformset_factory(WishList, Wish, WishForm, extra=1, min_num=1, validate_min=True, formset=CustomInlineFormSet)
 
 
@@ -42,6 +46,11 @@ class WishListViewMixin:
         context = super().get_context_data(**kwargs)
         slugs = self.get_all_slugs_from_session()
         context["active_wishlists"] = WishList.objects.filter(slug__in=slugs)
+        # link previews (Facebook etc.); built from the path only, the query string can contain edit_slug
+        context["social_url"] = settings.WEB_URL + self.request.path
+        context["social_image"] = settings.WEB_URL + static("wishlist/og.jpg")
+        context["social_title"] = "SdílejPřání.cz – seznam přání bez registrace"
+        context["social_description"] = SOCIAL_DESCRIPTION
         return context
 
     def get_all_slugs_from_session(self):
@@ -100,6 +109,10 @@ class WishlistView(WishListViewMixin, TemplateView):
         context["is_creating"] = not wishlist
         context["max_images"] = MAX_IMAGES
         context["wishlist"] = wishlist
+        if wishlist:
+            # only the name, wishes must not leak into link previews
+            context["social_title"] = f"{wishlist.name} – seznam přání"
+            context["social_description"] = "Podívejte se na seznam přání a rezervujte dárek, ať ho nekoupí někdo další."
         return context
 
     def get(self, request, slug=None, *args, **kwargs):

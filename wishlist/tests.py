@@ -411,3 +411,36 @@ def test_only_wishlists_are_noindex(stranger, owner, wishlist):
         assert client.get(wishlist.get_absolute_url())["X-Robots-Tag"] == "noindex"
     for url in ("/", "/nove"):
         assert "X-Robots-Tag" not in stranger.get(url)
+
+
+# ---------- link previews ----------
+
+
+def og_tags(response):
+    return dict(re.findall(r'<meta property="(og:[\w:]+)" content="([^"]*)">', response.content.decode()))
+
+
+def test_og_tags_on_public_pages(stranger, settings):
+    settings.WEB_URL = "https://sdilejprani.cz"
+    for url in ("/", "/nove"):
+        tags = og_tags(stranger.get(url))
+        assert tags["og:url"] == f"https://sdilejprani.cz{url}"
+        assert tags["og:image"] == "https://sdilejprani.cz/static/wishlist/og.jpg"
+        assert tags["og:title"] and tags["og:description"]
+
+
+def test_og_tags_of_wishlist_do_not_leak(stranger, owner, wishlist, settings):
+    settings.WEB_URL = "https://sdilejprani.cz"
+    for client in (stranger, owner):
+        response = client.get(wishlist.get_absolute_url(), {"edit_slug": "wrong"})
+        head = response.content.decode().split("</head>")[0]
+        assert wishlist.name in og_tags(response)["og:title"]
+        assert og_tags(response)["og:url"] == wishlist.share_link
+        assert "edit_slug" not in head and wishlist.edit_slug not in head
+        assert all(wish.wish not in head for wish in wishlist.wishes.all())
+
+
+def test_og_tags_escape_wishlist_name(stranger, wishlist):
+    wishlist.name = '"><script>alert(1)</script>'
+    wishlist.save()
+    assert "<script>alert(1)" not in stranger.get(wishlist.get_absolute_url()).content.decode()
