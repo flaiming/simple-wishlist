@@ -66,6 +66,13 @@ class WishlistView(WishListViewMixin, TemplateView):
     template_name = "wishlist/wishlist.html"
     object = None
 
+    def dispatch(self, request, *args, **kwargs):
+        response = super().dispatch(request, *args, **kwargs)
+        if kwargs.get("slug"):
+            # wishlists are meant only for people with the link, keep them out of search engines
+            response["X-Robots-Tag"] = "noindex"
+        return response
+
     def get_object(self):
         slug = self.kwargs.get("slug", None)
         if slug:

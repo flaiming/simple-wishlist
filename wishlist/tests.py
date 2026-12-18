@@ -404,3 +404,10 @@ def test_sitemap_lists_only_public_pages(stranger, wishlist, settings):
     assert response["Content-Type"] == "application/xml"
     assert re.findall(r"<loc>([^<]+)</loc>", response.content.decode()) == ["https://sdilejprani.cz/", "https://sdilejprani.cz/nove"]
     assert wishlist.slug not in response.content.decode()
+
+
+def test_only_wishlists_are_noindex(stranger, owner, wishlist):
+    for client in (stranger, owner):
+        assert client.get(wishlist.get_absolute_url())["X-Robots-Tag"] == "noindex"
+    for url in ("/", "/nove"):
+        assert "X-Robots-Tag" not in stranger.get(url)
