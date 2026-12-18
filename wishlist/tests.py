@@ -393,3 +393,14 @@ def test_delete_wishlist_deletes_images(owner, wishlist, media_root, django_capt
     with django_capture_on_commit_callbacks(execute=True):
         owner.post(wishlist.get_absolute_url(), {"delete": "doit"})
     assert not any(p.exists() for p in paths)
+
+
+# ---------- sitemap ----------
+
+
+def test_sitemap_lists_only_public_pages(stranger, wishlist, settings):
+    settings.WEB_URL = "https://sdilejprani.cz"
+    response = stranger.get("/sitemap.xml")
+    assert response["Content-Type"] == "application/xml"
+    assert re.findall(r"<loc>([^<]+)</loc>", response.content.decode()) == ["https://sdilejprani.cz/", "https://sdilejprani.cz/nove"]
+    assert wishlist.slug not in response.content.decode()

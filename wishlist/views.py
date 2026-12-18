@@ -1,5 +1,6 @@
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import F
@@ -7,7 +8,7 @@ from django.db.transaction import atomic
 from django.forms import inlineformset_factory
 from django.forms.formsets import DELETION_FIELD_NAME
 from django.forms.models import BaseInlineFormSet
-from django.http import Http404, HttpResponseRedirect, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.views.generic import TemplateView
 
@@ -220,3 +221,12 @@ class WishlistView(WishListViewMixin, TemplateView):
 
 class WishlistIntro(WishListViewMixin, TemplateView):
     template_name = "wishlist/intro.html"
+
+
+def sitemap(request):
+    """
+    Only the public pages. Wishlists are available only to people with the link, so they must never be listed here.
+    """
+    urls = "".join(f"  <url><loc>{settings.WEB_URL}{reverse(name)}</loc></url>\n" for name in ("wishlist-intro", "wishlist-create"))
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
+    return HttpResponse(xml, content_type="application/xml")

@@ -2,6 +2,11 @@
 
 All notable changes to this project. The project has no version numbers, entries are grouped by release date.
 
+## 2026-12-18
+
+### Added
+- `robots.txt` (static file, served by nginx after `collectstatic`) and `sitemap.xml` with the two public pages. Wishlists are never listed.
+
 ## 2026-12-15
 
 ### Security
