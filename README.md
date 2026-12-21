@@ -74,4 +74,7 @@ Production runs uWSGI behind nginx. Besides the usual `migrate` and `collectstat
 
 The uWSGI process needs write access to `media/`.
 
+https://sdilejprani.cz is deployed with `deploy/deploy.sh`. It refuses anything but a clean tree that matches `origin/master`,
+installs requirements, runs `migrate` and `collectstatic`, restarts uWSGI and checks that the site responds.
+
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
