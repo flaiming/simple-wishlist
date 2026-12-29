@@ -14,7 +14,7 @@ Demo site: https://sdilejprani.cz
 - **Wishes** with optional bold heading (text before ` - ` on the first line is bold), clickable links, drag & drop ordering and an option to allow multiple reservations of one wish.
 - **Description and photos.** A wishlist can have a text description and up to 10 photos (e.g. a photo of a letter to Santa). Photos are shown as a gallery with a lightbox (swipe/keyboard navigation).
 - **Reservations** without accounts. Whoever reserves a wish gets a secret stored in their browser's `localStorage`, so only they can cancel the reservation. The owner doesn't see who reserved what, but can reset all reservations.
-- **"My wishlists"** menu lists wishlists the current browser can edit; the owner can make the browser forget a wishlist.
+- **"My wishlists"** lists wishlists the current browser can edit. The owner can make the browser forget a wishlist. A shared wishlist also appears in the menu while you are viewing it.
 
 ### Uploaded photos
 

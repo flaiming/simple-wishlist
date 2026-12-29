@@ -45,6 +45,9 @@ class WishListViewMixin:
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         slugs = self.get_all_slugs_from_session()
+        # Include the open wishlist in this menu only, without saving it in the session.
+        if slug := self.kwargs.get("slug"):
+            slugs.add(slug)
         context["active_wishlists"] = WishList.objects.filter(slug__in=slugs)
         # link previews (Facebook etc.); built from the path only, the query string can contain edit_slug
         context["social_url"] = settings.WEB_URL + self.request.path

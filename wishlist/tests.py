@@ -142,6 +142,33 @@ def test_missing_wishlist_returns_404(stranger, db):
 # ---------- rendering ----------
 
 
+def menu_for(client, url):
+    return client.get(url).content.decode().split("<nav", 1)[1].split("</nav>", 1)[0]
+
+
+def test_open_shared_wishlist_appears_in_menu(stranger, wishlist):
+    url = wishlist.get_absolute_url()
+    menu = menu_for(stranger, url)
+
+    assert menu.count(f'href="{url}"') == 1
+    assert wishlist.name in menu
+    assert wishlist.edit_slug not in menu
+    assert url not in menu_for(stranger, reverse("wishlist-intro"))
+
+
+def test_menu_keeps_owned_wishlists_when_viewing_a_shared_one(owner, wishlist):
+    own_url = wishlist.get_absolute_url()
+    shared_url = WishList.objects.create(name="Jiný").get_absolute_url()
+
+    menu = menu_for(owner, shared_url)
+    assert f'href="{own_url}"' in menu
+    assert f'href="{shared_url}"' in menu
+
+    menu = menu_for(owner, own_url)
+    assert menu.count(f'href="{own_url}"') == 1
+    assert shared_url not in menu
+
+
 def test_wish_text_is_escaped(owner, stranger, wishlist):
     payload = "<img src=x onerror=alert(1)//"
     wish = wishlist.wishes.first()
